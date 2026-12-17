@@ -123,24 +123,30 @@
     </job>
 
     <!--
-        SITE CONFIG. Per-site descriptor + preferences: the site <-> catalog/locales/pricebooks wiring.
-        Output: Impex/src/instance/callimacus/sites.zip (sites/<site-id>/site.xml + preferences.xml).
+        SITE CONFIG. Per-site descriptor + preferences + customer groups: the site <-> catalog/locales/pricebooks
+        wiring, and the customer-group definitions promotions are targeted at.
+        Output: Impex/src/instance/callimacus/sites.zip
+          (sites/<site-id>/site.xml + preferences.xml + customer-groups.xml).
         The mapping Callimacus needs lives in preferences.xml standard preferences:
           SiteCatalog, SiteLocales, SiteDefaultLocale, SiteCurrencies, SitePriceBooks
         plus <taxation> (gross/net) in site.xml. Country -> pricebook selection beyond SitePriceBooks
         is custom storefront logic; the pricebook ID convention ({COUNTRY}-{region}-{season}-{CURRENCY})
         encodes it and is derivable from the prices export.
+        customer-groups.xml carries each group's membership rule. Callimacus treats a group as public
+        only when its rule is purely request.locale equality (e.g. customer-it: it_IT, en_IT), so a
+        campaign targeted at such per-country groups prices as a public sale. Without this file every
+        campaign targeted at a customer group is left out.
         CAUTION: site.xml carries a hashed storefront password and custom preferences may contain
         integration credentials - Callimacus must whitelist the preference IDs above, not ingest wholesale.
         Recommended schedule: weekly (this config changes rarely).
     -->
     <job job-id="CallimacusSiteConfig">
-        <description>Site configuration export for Callimacus (site/catalog/locale/pricebook mapping). Recommended: weekly.</description>
+        <description>Site configuration export for Callimacus (site/catalog/locale/pricebook mapping, customer groups). Recommended: weekly.</description>
         <parameters/>
         <flow>
             <step step-id="exportSiteConfig" type="SiteExport" enforce-restart="false">
                 <parameters>
-                    <parameter name="DataUnits">{"export_data_units_configuration":{"sites":{"all":{"site_descriptor":true,"site_preferences":true}}}}</parameter>
+                    <parameter name="DataUnits">{"export_data_units_configuration":{"sites":{"all":{"site_descriptor":true,"site_preferences":true,"customer_groups":true}}}}</parameter>
                     <parameter name="ExportFile">callimacus/sites.zip</parameter>
                     <parameter name="OverwriteExportFile">true</parameter>
                     <parameter name="SaveOnRealm">false</parameter>
